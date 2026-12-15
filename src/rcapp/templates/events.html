@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<h1>Upcoming events</h1>
+<form method="get" action="/events" role="search">
+  <label for="q">Search events</label>
+  <input id="q" name="q" value="{{ q }}">
+  <label for="city">City</label>
+  <select id="city" name="city">
+    <option value="">All cities</option>
+    {% for c in cities %}<option value="{{ c }}" {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <label for="category">Category</label>
+  <select id="category" name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <label for="sort">Sort by</label>
+  <select id="sort" name="sort">
+    <option value="date" {% if sort == 'date' %}selected{% endif %}>Date</option>
+    <option value="price" {% if sort == 'price' %}selected{% endif %}>Price (lowest first)</option>
+  </select>
+  <p><button type="submit">Search</button></p>
+</form>
+<p data-testid="result-count">{{ total }} events found</p>
+<table data-testid="results">
+  <thead><tr><th>Event</th><th>Venue</th><th>City</th><th>Starts</th><th>Price</th></tr></thead>
+  <tbody>
+  {% for it in items %}
+    <tr data-testid="event-row" data-event-id="{{ it.ev.id }}">
+      <td><a href="/events/{{ it.ev.id }}" data-testid="event-name">{{ it.ev.name }}</a>
+          {% if it.ev.cancelled %}<span class="badge">Cancelled</span>{% endif %}</td>
+      <td>{{ it.ev.venue }}</td>
+      <td>{{ it.ev.city }}</td>
+      <td data-testid="event-when">{{ it.when }}</td>
+      <td data-testid="event-price">{{ it.ev.price | money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<nav aria-label="Pagination" data-testid="pager">
+  Page {{ page }} of {{ pages }}
+  {% if page > 1 %}<a href="?q={{ q|urlencode }}&city={{ city|urlencode }}&category={{ category|urlencode }}&sort={{ sort }}&page={{ page - 1 }}">Previous</a>{% endif %}
+  {% if page < pages %}<a href="?q={{ q|urlencode }}&city={{ city|urlencode }}&category={{ category|urlencode }}&sort={{ sort }}&page={{ page + 1 }}">Next</a>{% endif %}
+</nav>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h1>My orders</h1>
+{% if not rows %}<p>You have no orders yet.</p>{% endif %}
+<table data-testid="orders">
+  <thead><tr><th>Reference</th><th>Event</th><th>Tickets</th><th>Total</th><th>Status</th><th>Refund</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr data-testid="order-row">
+      <td><a href="/orders/{{ r.b.id }}" data-testid="order-ref">{{ r.b.reference }}</a></td>
+      <td>{{ r.ev.name }}</td>
+      <td>{{ r.b.quantity }}</td>
+      <td>{{ r.b.total | money }}</td>
+      <td data-testid="order-status">{{ r.status }}</td>
+      <td>{% if r.b.status in ('Cancelled', 'Refunded') %}{{ r.b.refund | money }}{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<nav aria-label="Pagination" data-testid="pager">
+  Page {{ page }} of {{ pages }}
+  {% if page > 1 %}<a href="/orders?page={{ page - 1 }}">Previous</a>{% endif %}
+  {% if page < pages %}<a href="/orders?page={{ page + 1 }}">Next</a>{% endif %}
+</nav>
+{% endblock %}

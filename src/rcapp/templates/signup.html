@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<h1>Create your account</h1>
+{% if errors %}<ul class="errors" role="alert" data-testid="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" action="/signup">
+  <label for="name">Display name</label>
+  <input id="name" name="name" value="{{ form.name or '' }}" autocomplete="name">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" value="{{ form.email or '' }}" autocomplete="email">
+  <label for="password">Password (at least 8 characters)</label>
+  <input id="password" name="password" type="password" autocomplete="new-password">
+  <p><button type="submit">Sign up</button></p>
+</form>
+{% endblock %}

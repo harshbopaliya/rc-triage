@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.name }}{% endblock %}
+{% block content %}
+<h1 data-testid="event-title">{{ ev.name }} {% if ev.cancelled %}<span class="badge">Cancelled</span>{% endif %}</h1>
+<p>{{ ev.category }} at {{ ev.venue }}, {{ ev.city }}</p>
+<p>Starts: <strong data-testid="event-when">{{ when }}</strong></p>
+<p>Price per ticket: <strong data-testid="event-price">{{ ev.price | money }}</strong></p>
+<p data-testid="remaining">{{ ev.remaining }} tickets left</p>
+{% if open %}
+  <p><a href="/events/{{ ev.id }}/book" data-testid="book-link">Book tickets</a></p>
+{% else %}
+  <p class="errors" data-testid="closed-reason">{{ reason }}</p>
+{% endif %}
+{% if user and user.is_admin and not ev.cancelled %}
+  <form method="post" action="/admin/events/{{ ev.id }}/cancel"><button type="submit">Cancel event (organiser)</button></form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Order {{ b.reference }}{% endblock %}
+{% block content %}
+{% if new %}<p class="notice" role="status" data-testid="confirmation">{% if bug("D12") %}Your booking is confirmd!{% else %}Your booking is confirmed!{% endif %}</p>{% endif %}
+{% if message %}<p class="notice" role="status" data-testid="message">{{ message }}</p>{% endif %}
+{% if error %}<p class="errors" role="alert" data-testid="errors">{{ error }}</p>{% endif %}
+<h1>Order <span data-testid="reference">{{ b.reference }}</span></h1>
+<p><strong>{{ ev.name }}</strong>, {{ ev.venue }}, {{ ev.city }} &middot; <span data-testid="event-when">{{ when }}</span></p>
+<p>Attendee: <span data-testid="attendee">{% if bug("D04") %}{{ b.attendee | safe }}{% else %}{{ b.attendee }}{% endif %}</span></p>
+<p>Status: <strong data-testid="status">{{ status_label }}</strong></p>
+<table data-testid="breakdown">
+  <tr><th scope="row">{{ b.quantity }} x {{ b.unit_price | money }}</th><td data-testid="subtotal">{{ b.subtotal | money }}</td></tr>
+  {% if b.discount > 0 %}<tr><th scope="row">{{ b.discount_label }}</th><td data-testid="discount">-{{ b.discount | money }}</td></tr>{% endif %}
+  <tr><th scope="row">Ticket amount</th><td data-testid="ticket-amount">{{ b.ticket_amount | money }}</td></tr>
+  <tr><th scope="row">Service fee (12.5%)</th><td data-testid="fee">{{ b.fee | money }}</td></tr>
+  <tr><th scope="row">Total</th><td data-testid="total">{{ b.total | money }}</td></tr>
+  {% if b.status in ('Cancelled', 'Refunded') %}<tr><th scope="row">Refund</th><td data-testid="refund">{{ b.refund | money }}</td></tr>{% endif %}
+</table>
+{% if preview %}
+  {% if preview.allowed %}
+  <form method="post" action="/orders/{{ b.id }}/cancel">
+    <p>If you cancel now you will get <span data-testid="refund-preview">{{ preview.amount | money }}</span> back ({{ preview.rule }}).</p>
+    <button type="submit">Cancel booking</button>
+  </form>
+  {% else %}
+  <p data-testid="cancel-blocked">{{ preview.rule }}</p>
+  {% endif %}
+{% endif %}
+<p><a href="/orders">All my orders</a></p>
+{% endblock %}

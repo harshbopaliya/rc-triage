@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Book {{ ev.name }}{% endblock %}
+{% block content %}
+<h1>Book: {{ ev.name }}</h1>
+<p>{{ ev.venue }}, {{ ev.city }} &middot; <span data-testid="event-when">{{ when }}</span></p>
+<p>Price per ticket: <strong>{{ ev.price | money }}</strong> &middot; <span data-testid="remaining">{{ ev.remaining }} tickets left</span></p>
+{% if errors %}<ul class="errors" role="alert" data-testid="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+{% if open %}
+<form method="post" action="/events/{{ ev.id }}/book" data-testid="booking-form">
+  <input type="hidden" name="form_token" value="{{ token }}">
+  <label for="attendee">Attendee name</label>
+  <input id="attendee" name="attendee" maxlength="80" value="{{ form.attendee or '' }}" autocomplete="name">
+  {% if bug("D07") %}
+  <input id="quantity" name="quantity" type="number" placeholder="Tickets (1-{{ max_qty }})" value="{{ form.quantity or '1' }}">
+  <input id="promo" name="promo" placeholder="Promo code" value="{{ form.promo or '' }}">
+  {% else %}
+  <label for="quantity">Number of tickets (1-{{ max_qty }})</label>
+  <input id="quantity" name="quantity" type="number" min="1" max="{{ max_qty }}" value="{{ form.quantity or '1' }}">
+  <label for="promo">Promo code (optional)</label>
+  <input id="promo" name="promo" value="{{ form.promo or '' }}">
+  {% endif %}
+  <p><button type="submit">Book now</button></p>
+</form>
+{% else %}
+<p class="errors" data-testid="closed-reason">{{ reason }}</p>
+{% endif %}
+<h2>{% if bug("D12") %}Cancelation polcy{% else %}Cancellation policy{% endif %}</h2>
+<ul>
+  <li>7 days or more before the event: full refund of the ticket amount (the service fee is non-refundable).</li>
+  <li>48 hours to 7 days before: 50% of the ticket amount.</li>
+  <li>Within 48 hours: cancellations are not permitted.</li>
+</ul>
+{% endblock %}

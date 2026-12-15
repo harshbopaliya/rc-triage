@@ -1,0 +1,7 @@
+build: fixed
+/events/abc 422 application/json {"detail":[{"type":"int_parsing","loc":["path","event_id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"abc"}]}
+/orders/abc 422 application/json {"detail":[{"type":"int_parsing","loc":["path","booking_id"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"abc"}]}
+/events/9999 400 text/html; charset=utf-8 <!DOCTYPE html> <html lang="en"> <head>   <meta charset="utf-8">   <meta name="viewport" content="width=device-width, initial-scale=1">   <title>Error | Stagepa
+/orders/9999 400 text/html; charset=utf-8 <!DOCTYPE html> <html lang="en"> <head>   <meta charset="utf-8">   <meta name="viewport" content="width=device-width, initial-scale=1">   <title>Error | Stagepa
+POST without form token: 400
+logout via GET allowed? 405

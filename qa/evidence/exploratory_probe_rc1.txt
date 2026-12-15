@@ -1,0 +1,64 @@
+build: RC1
+
+# S-1 double submit / refresh
+
+## first submit: HTTP 200 GET -> /orders/1
+   reference = 'SP100001'
+   total = '$56.25'
+
+## same form again: HTTP 200 GET -> /orders/2
+   reference = 'SP100002'
+   total = '$56.25'
+   orders now: 2 | tickets sold for event 5: 4
+
+# S-3 injection and malformed input
+   attendee span raw HTML: <img src=x onerror="alert(document.cookie)">
+   search echo escaped: True
+   GET /events?page=abc: 500 traceback=True path_leak=True
+      last lines: ['                  ^^^^^^^^', "ValueError: invalid literal for int() with base 10: 'abc'"]
+   GET /events?page=0: 200 traceback=False path_leak=False
+   GET /orders?page=x: 500 traceback=True path_leak=True
+      last lines: ['                  ^^^^^^^^', "ValueError: invalid literal for int() with base 10: 'x'"]
+   GET /events/9999: 400 traceback=False path_leak=False
+   GET /events/abc: 422 traceback=False path_leak=False
+
+## user 2 opens user 1's /orders/3: HTTP 200 GET -> /orders/3
+   reference = 'SP100003'
+   attendee = ''
+   total = '$15.73'
+   user 2 POST cancel on it: 400 We couldn't find that order.
+   customer POST admin cancel: 403
+
+# S-4 copy and accessibility walk-through of the booking page
+   h2 headings: ['Cancelation polcy']
+   input #attendee: label='Attendee name' placeholder=None
+   input #quantity: label=None placeholder='Tickets (1-8)'
+   input #promo: label=None placeholder='Promo code'
+   confirmation banner: Your booking is confirmd!
+
+# S-2 money and time sweep
+
+## Open Mic $13.99 x1: HTTP 200 GET -> /orders/5
+   ticket-amount = '$13.99'
+   fee = '$1.74'
+   total = '$15.73'
+   expected by P-6/P-8: fee 12.5% x 13.99 = 1.74875 -> $1.75
+
+## $25 x6 + SAVE10: HTTP 200 GET -> /orders/6
+   discount = '-$37.50'
+   ticket-amount = '$112.50'
+   total = '$126.56'
+   event 1 Winter Strings Gala: Fri 15 Jan 2027, 7:30 PM EST
+   event 15 Summer Symphony: Sat 17 Jul 2027, 6:30 PM EST
+   event 14 Saguaro Sessions: Fri 2 Jul 2027, 8:00 PM MST
+   sort=price page 1: ['$100.00', '$110.00', '$120.00', '$13.99', '$15.00', '$150.00', '$18.00', '$19.95', '$22.00', '$25.00']
+
+## capacity-3 event, qty 5: HTTP 200 GET -> /orders/7
+   reference = 'SP100007'
+   remaining now: -2
+
+## qty 8: HTTP 422 POST -> /events/5/book
+   errors = Quantity must be a whole number from 1 to 8.
+   refund preview at ~42 days for $13.99 booking: $15.73 (policy: ticket amount $13.99, fee non-refundable)
+   history p1: ['SP100014', 'SP100013', 'SP100012', 'SP100011', 'SP100010']
+   history p2: ['SP100010', 'SP100009', 'SP100008', 'SP100007', 'SP100006']

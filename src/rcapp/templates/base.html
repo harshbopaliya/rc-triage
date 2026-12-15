@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Stagepass{% endblock %} | Stagepass</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 920px; margin: 0 auto; padding: 0 16px; color: #1d1d1f; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding: 12px 0; }
+    header a { margin-left: 12px; }
+    .brand { font-weight: 700; font-size: 1.3rem; text-decoration: none; color: #6b21a8; margin: 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; }
+    .errors { background: #fde8e8; border: 1px solid #f5a3a3; padding: 8px 12px; }
+    .notice { background: #e8f5e9; border: 1px solid #9ccc9c; padding: 8px 12px; }
+    .badge { background: #b91c1c; color: #fff; border-radius: 4px; padding: 1px 6px; font-size: .8rem; }
+    form.inline { display: inline; }
+    label { display: block; margin-top: 8px; }
+    footer { margin-top: 32px; color: #666; font-size: .8rem; }
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/events">Stagepass</a>
+  <nav aria-label="Account">
+    {% if user %}
+      <span>Hi, {{ user.name }}</span>
+      <a href="/orders">My orders</a>
+      <form class="inline" method="post" action="/logout"><button type="submit">Log out</button></form>
+    {% else %}
+      <a href="/login">Log in</a> <a href="/signup">Sign up</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>Stagepass 1.4 &middot; build: {{ build_label }}</footer>
+</body>
+</html>
