@@ -18,6 +18,9 @@ qa/defects/                 17 defect reports (15 seeded + 2 I hadn't planted)
 qa/rc_run_results.md        automated run: RC1 vs fixed build, defect-by-defect detection matrix (generated)
 qa/05_go_no_go.md           release memo: NO-GO on RC1, conditions for RC2
 docs/seeded_defects.md      the answer key
+src/rcapp/                  the Stagepass app (FastAPI + Jinja2); defects.py holds the seeded-defect switches
+tests/                      pytest suite: HTTP, browser (e2e) and exploratory regression checks
+scripts/detection_matrix.py runs the suite per defect and writes qa/rc_run_results.md
 ```
 
 ## Results
@@ -100,7 +103,7 @@ python -m playwright install chromium      # optional: E2E checks are skipped wi
 pytest                                     # fixed build: 91 checks, all pass
 RC=1 pytest                                # release candidate: 33 expected failures (listed in qa/rc_run_results.md)
 RC_BUGS=D06 pytest -m exploratory_regression   # one defect at a time
-python scripts/detection_matrix.py         # regenerates qa/rc_run_results.md (~3 min, 17 suite runs, 6 in parallel)
+python scripts/detection_matrix.py         # regenerates qa/rc_run_results.md (17 suite runs; --workers sets parallelism, default 4)
 
 RC=1 uvicorn rcapp.app:app                 # click around the RC at http://127.0.0.1:8000
 ```
@@ -123,6 +126,19 @@ limit of this project, and no write-up removes it. What I did to keep the testin
   (a UTC/EST mix-up in SR-04, a search term that matched two events, an over-specific status
   code). All three were fixed in the tests, not the app.
 - Everything I observed in exploratory sessions is in `qa/evidence/` as raw probe output.
+
+## Tests
+
+- `pytest` is the gate for the fixed build (91 checks).
+- The `e2e` marker covers browser tests. They are skipped when Playwright or Chromium is unavailable.
+- The `exploratory_regression` marker covers checks added after exploratory sessions. Run them alone
+  with `pytest -m exploratory_regression`.
+- CI (`.github/workflows/ci.yml`) runs `ruff check src tests scripts`, then `pytest -q`, then
+  `python scripts/detection_matrix.py --check`.
+
+## License
+
+MIT, as declared in `pyproject.toml`. The repository does not include a separate LICENSE file.
 
 ## Limits
 
